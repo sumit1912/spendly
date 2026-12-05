@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Terms and Conditions — Spendly{% endblock %}
+
+{% block head %}
+<style>
+    .legal-section {
+        padding: 3rem 2rem;
+    }
+    .legal-container {
+        max-width: 720px;
+        margin: 0 auto;
+    }
+    .legal-title {
+        font-family: var(--font-display);
+        font-size: 2.25rem;
+        color: var(--ink);
+        margin-bottom: 0.5rem;
+    }
+    .legal-updated {
+        font-size: 0.875rem;
+        color: var(--ink-muted);
+        margin-bottom: 2rem;
+    }
+    .legal-container h2 {
+        font-family: var(--font-display);
+        font-size: 1.35rem;
+        color: var(--ink);
+        margin: 2rem 0 0.75rem;
+    }
+    .legal-container p,
+    .legal-container li {
+        color: var(--ink-muted);
+        line-height: 1.7;
+        margin-bottom: 0.75rem;
+    }
+    .legal-container ul {
+        padding-left: 1.25rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="legal-section">
+    <div class="legal-container">
+
+        <h1 class="legal-title">Terms and Conditions</h1>
+        <p class="legal-updated">Last updated: December 2026</p>
+
+        <p>
+            Welcome to Spendly. These Terms and Conditions ("Terms") govern your use of
+            the Spendly personal expense tracking application (the "Service"). Please read
+            them carefully before using the Service.
+        </p>
+
+        <h2>1. Acceptance of Terms</h2>
+        <p>
+            By creating an account or using Spendly, you agree to be bound by these Terms.
+            If you do not agree with any part of these Terms, you must not use the Service.
+        </p>
+
+        <h2>2. Use of Service</h2>
+        <p>Spendly is provided to help you record, organise, and review your personal expenses. You agree to:</p>
+        <ul>
+            <li>Provide accurate information when registering and keep your account details up to date.</li>
+            <li>Keep your login credentials confidential and take responsibility for all activity under your account.</li>
+            <li>Use the Service only for lawful, personal, non-commercial purposes.</li>
+            <li>Not attempt to disrupt, reverse engineer, or gain unauthorised access to the Service or its systems.</li>
+        </ul>
+        <p>
+            We may suspend or terminate your access if you violate these Terms or misuse the Service.
+        </p>
+
+        <h2>3. User Data</h2>
+        <p>
+            You retain ownership of the expense data you enter into Spendly. We store this data
+            solely to provide the Service to you and do not sell your personal information to
+            third parties.
+        </p>
+        <p>
+            While we take reasonable measures to protect your data, no method of storage or
+            transmission is completely secure. You are responsible for keeping your own backups
+            of any information that is important to you. For more details, please refer to our
+            Privacy Policy.
+        </p>
+
+        <h2>4. Limitations of Liability</h2>
+        <p>
+            Spendly is provided on an "as is" and "as available" basis without warranties of any
+            kind. The Service is a personal record-keeping tool and does not constitute financial,
+            tax, or legal advice.
+        </p>
+        <p>
+            To the fullest extent permitted by law, Spendly and its developers shall not be liable
+            for any indirect, incidental, or consequential damages, including loss of data or
+            financial loss, arising from your use of or inability to use the Service.
+        </p>
+
+        <h2>5. Changes to Terms</h2>
+        <p>
+            We may update these Terms from time to time. When we do, we will revise the
+            "Last updated" date at the top of this page. Continued use of the Service after
+            changes are posted constitutes your acceptance of the revised Terms.
+        </p>
+
+        <h2>6. Contact</h2>
+        <p>
+            If you have any questions about these Terms, please reach out to the Spendly team.
+        </p>
+
+    </div>
+</section>
+
+{% endblock %}
