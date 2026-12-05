@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+# Project-specific
 venv/
 expense_tracker.db
 __pycache__/
@@ -7,7 +7,7 @@ __pycache__/
 .env
 .DS_Store
 .claude/plans/
-=======
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
@@ -231,4 +231,3 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
->>>>>>> 5934d6cfb4168afaf6e4c2416f7c60f396f6c647
