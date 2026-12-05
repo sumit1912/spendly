@@ -478,6 +478,175 @@ a { color: inherit; text-decoration: none; }
 .auth-switch a:hover { text-decoration: underline; }
 
 /* ------------------------------------------------------------------ */
+/* Legal pages (terms, privacy)                                        */
+/* ------------------------------------------------------------------ */
+
+/* Page header — mirrors the landing hero typography */
+.legal-hero {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 4rem 2rem 3rem;
+    text-align: center;
+}
+
+.legal-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 4.5vw, 3.25rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 1rem;
+}
+
+.legal-title em {
+    font-style: italic;
+    color: var(--accent);
+}
+
+.legal-subtitle {
+    font-size: 1.05rem;
+    color: var(--ink-muted);
+    line-height: 1.7;
+    max-width: 620px;
+    margin: 0 auto 0.75rem;
+}
+
+.legal-updated {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+/* Body band — mirrors the landing features section */
+.legal-body {
+    background: var(--paper-warm);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 4rem 2rem;
+}
+
+.legal-card {
+    max-width: 780px;
+    margin: 0 auto;
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem 3rem;
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.06);
+}
+
+.legal-intro {
+    font-size: 1rem;
+    color: var(--ink-soft);
+    line-height: 1.75;
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.legal-item {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 1rem;
+    padding: 1.75rem 0;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.legal-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.legal-num {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1.2;
+    color: var(--accent);
+}
+
+.legal-item h2 {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 0.75rem;
+}
+
+.legal-item p,
+.legal-item li {
+    font-size: 0.95rem;
+    color: var(--ink-muted);
+    line-height: 1.75;
+}
+
+.legal-item p + p,
+.legal-item ul + p,
+.legal-item p + ul {
+    margin-top: 0.75rem;
+}
+
+.legal-item ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.legal-item li {
+    position: relative;
+    padding-left: 1.25rem;
+}
+
+.legal-item li::before {
+    content: "◈";
+    position: absolute;
+    left: 0;
+    top: 0.1rem;
+    font-size: 0.7rem;
+    color: var(--accent-2);
+}
+
+.legal-item a {
+    color: var(--accent);
+    font-weight: 500;
+}
+
+.legal-item a:hover { text-decoration: underline; }
+
+/* Closing — mirrors the landing CTA section */
+.legal-cta {
+    padding: 4rem 2rem 5rem;
+    text-align: center;
+}
+
+.legal-cta-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
+    color: var(--ink);
+    margin-bottom: 0.75rem;
+}
+
+.legal-cta-body {
+    color: var(--ink-muted);
+    margin-bottom: 1.75rem;
+}
+
+.legal-cta-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+    .legal-hero { padding: 3rem 1rem 2rem; }
+    .legal-body { padding: 2.5rem 1rem; }
+    .legal-card { padding: 1.75rem 1.25rem; border-radius: var(--radius-md); }
+    .legal-item { grid-template-columns: 1fr; gap: 0.25rem; }
+}
+
+/* ------------------------------------------------------------------ */
 /* Footer                                                              */
 /* ------------------------------------------------------------------ */
 
