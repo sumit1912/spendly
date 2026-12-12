@@ -188,6 +188,72 @@
 .lp-bar-travel { background: #4a86d8; }
 .lp-bar-bills  { background: #7d72d4; }
 
+/* "See how it works" video modal */
+.lp-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: rgba(15, 15, 15, 0.72);
+    animation: lp-fade-in 0.2s ease;
+}
+
+.lp-modal[hidden] {
+    display: none;
+}
+
+.lp-modal-dialog {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+}
+
+.lp-modal-video {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #000000;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+
+.lp-modal-video iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.lp-modal-close {
+    position: absolute;
+    top: -3rem;
+    right: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: none;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #121212;
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.lp-modal-close:hover {
+    background: var(--accent);
+    color: #ffffff;
+}
+
+@keyframes lp-fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
 /* Responsive */
 @media (max-width: 700px) {
     .lp-hero { padding: 3rem 1rem 3.5rem; }
