@@ -57,6 +57,27 @@ def init_db():
         )
 
 
+def get_user_by_email(email):
+    """Return the users row matching email, or None."""
+    with closing(get_db()) as conn:
+        return conn.execute(
+            "SELECT * FROM users WHERE email = ?", (email,)
+        ).fetchone()
+
+
+def create_user(name, email, password):
+    """Insert a user with a hashed password and return the new id.
+
+    Raises sqlite3.IntegrityError if the email is already registered.
+    """
+    with closing(get_db()) as conn, conn:
+        cursor = conn.execute(
+            "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
+            (name, email, generate_password_hash(password)),
+        )
+        return cursor.lastrowid
+
+
 def seed_db():
     """Insert a demo user and sample expenses once. No-op if users exist."""
     with closing(get_db()) as conn, conn:
