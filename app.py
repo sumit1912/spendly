@@ -1,10 +1,14 @@
+import hmac
 import os
+import secrets
 import sqlite3
 from datetime import date, datetime, timedelta
+from decimal import Decimal, InvalidOperation
 from functools import wraps
 
 from flask import (
     Flask,
+    abort,
     flash,
     redirect,
     render_template,
@@ -15,6 +19,8 @@ from flask import (
 from werkzeug.security import check_password_hash
 
 from database.db import (
+    CATEGORIES,
+    create_expense,
     create_user,
     get_category_breakdown,
     get_recent_transactions,
@@ -26,8 +32,9 @@ from database.db import (
 )
 
 app = Flask(__name__)
-# DEV ONLY fallback — set the SECRET_KEY environment variable in production.
-app.secret_key = os.environ.get("SECRET_KEY", "dev-only-insecure-key-change-me")
+# Set SECRET_KEY in production. Without it a random key is generated per
+# process: sessions can't be forged, but everyone is signed out on restart.
+app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 # HttpOnly is already Flask's default for the session cookie.
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
@@ -37,6 +44,19 @@ EMPTY_LOGIN_ERROR = "Please enter your email and password."
 SIGNED_OUT_MESSAGE = "You have been signed out."
 DATE_FORMAT_ERROR = "Please enter dates as YYYY-MM-DD."
 DATE_ORDER_ERROR = "Start date must be on or before end date."
+
+# Expense validation (Step 7)
+EXPENSE_ADDED_MESSAGE = "Expense added."
+MAX_EXPENSE_AMOUNT = Decimal("1000000")
+MAX_DESCRIPTION_LENGTH = 200
+AMOUNT_EMPTY_ERROR = "Please enter an amount."
+AMOUNT_INVALID_ERROR = "Amount must be a positive number."
+AMOUNT_TOO_LARGE_ERROR = "Amount must be at most ₹10,00,000."
+AMOUNT_DECIMALS_ERROR = "Amount can have at most 2 decimal places."
+CATEGORY_ERROR = "Please choose a valid category."
+EXPENSE_DATE_ERROR = "Please enter a date as YYYY-MM-DD."
+FUTURE_DATE_ERROR = "Date cannot be in the future."
+DESCRIPTION_LENGTH_ERROR = "Description must be 200 characters or fewer."
 
 with app.app_context():
     init_db()
@@ -93,6 +113,63 @@ def _parse_iso_date(value):
     return parsed, True
 
 
+def _parse_amount(raw):
+    """Validate an amount string; return (float_or_None, error_or_None)."""
+    raw = (raw or "").strip()
+    if not raw:
+        return None, AMOUNT_EMPTY_ERROR
+    try:
+        amount = Decimal(raw)
+    except InvalidOperation:
+        return None, AMOUNT_INVALID_ERROR
+    # is_finite() rejects NaN / Infinity before comparisons or exponent checks.
+    if not amount.is_finite() or amount <= 0:
+        return None, AMOUNT_INVALID_ERROR
+    if amount > MAX_EXPENSE_AMOUNT:
+        return None, AMOUNT_TOO_LARGE_ERROR
+    if amount.as_tuple().exponent < -2:
+        return None, AMOUNT_DECIMALS_ERROR
+    # Stored as float to match the expenses.amount REAL column; the Decimal
+    # checks above guarantee at most 2 decimal places.
+    return float(amount.quantize(Decimal("0.01"))), None
+
+
+def validate_expense(form, today=None):
+    """Validate the add-expense form; return (clean_values, error).
+
+    clean_values matches create_expense()'s keyword arguments. Rules are
+    checked in order and the first failure is returned (clean_values None).
+    """
+    today = today or date.today()
+
+    amount, error = _parse_amount(form.get("amount"))
+    if error:
+        return None, error
+
+    category = form.get("category", "")
+    if category not in CATEGORIES:
+        return None, CATEGORY_ERROR
+
+    expense_date, ok = _parse_iso_date(form.get("date"))
+    # _parse_iso_date treats empty input as valid (None, True); a date is
+    # required here, so both a bad format and a missing value are errors.
+    if not ok or expense_date is None:
+        return None, EXPENSE_DATE_ERROR
+    if expense_date > today.isoformat():
+        return None, FUTURE_DATE_ERROR
+
+    description = (form.get("description") or "").strip()
+    if len(description) > MAX_DESCRIPTION_LENGTH:
+        return None, DESCRIPTION_LENGTH_ERROR
+
+    return {
+        "amount": amount,
+        "category": category,
+        "expense_date": expense_date,
+        "description": description or None,
+    }, None
+
+
 def parse_date_range(args):
     """Read optional 'start' / 'end' query args; return (start, end, error).
 
@@ -130,6 +207,30 @@ def build_date_presets(start, end, today=None):
         matched = matched or active
         items.append({"label": label, "params": params, "active": active})
     return items
+
+
+def get_csrf_token():
+    """Return this session's CSRF token, creating it on first use."""
+    token = session.get("csrf_token")
+    if token is None:
+        token = secrets.token_urlsafe(32)
+        session["csrf_token"] = token
+    return token
+
+
+# Templates add the token to POST forms: {{ csrf_token() }}
+app.jinja_env.globals["csrf_token"] = get_csrf_token
+
+
+def csrf_token_is_valid():
+    """True if the request carries this session's CSRF token.
+
+    Accepts a 'csrf_token' form field or an 'X-CSRF-Token' header.
+    """
+    expected = session.get("csrf_token")
+    supplied = (request.form.get("csrf_token")
+                or request.headers.get("X-CSRF-Token", ""))
+    return bool(expected) and hmac.compare_digest(supplied, expected)
 
 
 def login_required(view):
@@ -272,13 +373,46 @@ def analytics():
     return render_template("analytics.html")
 
 
+def _render_expense_form(values, error=None):
+    """Render the expense form with its shared context."""
+    return render_template(
+        "add_expense.html",
+        categories=CATEGORIES,
+        today=date.today().isoformat(),
+        max_amount=MAX_EXPENSE_AMOUNT,
+        max_description=MAX_DESCRIPTION_LENGTH,
+        values=values,
+        error=error,
+    )
+
+
+@app.route("/expenses/add", methods=["GET", "POST"])
+@login_required
+def add_expense():
+    if request.method == "GET":
+        return _render_expense_form({"date": date.today().isoformat()})
+
+    if not csrf_token_is_valid():
+        abort(400)
+
+    clean, error = validate_expense(request.form)
+    if error is not None:
+        return _render_expense_form(request.form, error), 400
+
+    try:
+        create_expense(session["user_id"], **clean)
+    except sqlite3.IntegrityError:
+        # Stale session: the account no longer exists.
+        session.clear()
+        return redirect(url_for("login"))
+
+    flash(EXPENSE_ADDED_MESSAGE, "success")
+    return redirect(url_for("profile"))
+
+
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-@app.route("/expenses/add")
-def add_expense():
-    return "Add expense — coming in Step 7"
 
 
 @app.route("/expenses/<int:id>/edit")
@@ -291,5 +425,11 @@ def delete_expense(id):
     return "Delete expense — coming in Step 9"
 
 
+@app.errorhandler(500)
+def internal_error(error):
+    return render_template("error.html"), 500
+
+
 if __name__ == "__main__":
-    app.run(debug=True, port=5001)
+    # The Werkzeug debugger exposes a console; enable it only on request.
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1", port=5001)
