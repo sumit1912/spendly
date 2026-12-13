@@ -82,6 +82,7 @@
 }
 
 .stat-label,
+.filter-label,
 .tx-table th {
     font-size: 0.8rem;
     font-weight: 500;
@@ -95,6 +96,83 @@
     font-size: 1.75rem;
     color: var(--ink);
     font-variant-numeric: tabular-nums;
+}
+
+/* Date filter */
+
+.profile-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    padding: 1.25rem 1.5rem;
+}
+
+.filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+}
+
+.filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 9.5rem;
+}
+
+.filter-field .form-input {
+    width: auto;
+    padding: 0.5rem 0.75rem;
+}
+
+/* Apply uses .btn-primary as-is; it only goes full width on small screens. */
+.filter-apply { white-space: nowrap; }
+
+.filter-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.preset-link {
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    background: var(--paper);
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s;
+}
+
+.preset-link:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+}
+
+.preset-link.is-active {
+    background: var(--accent-light);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.filter-caption {
+    flex-basis: 100%;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+}
+
+.filter-error {
+    background: var(--danger-light);
+    color: var(--danger);
+    border: 1px solid var(--danger);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
 }
 
 /* Transactions + categories */
@@ -239,6 +317,11 @@
         flex-direction: column;
         text-align: center;
     }
+    .profile-filter { flex-direction: column; align-items: stretch; }
+    .filter-form { flex-direction: column; align-items: stretch; }
+    .filter-field,
+    .filter-field .form-input,
+    .filter-apply { width: 100%; }
     .tx-table { min-width: 32rem; }
     .cat-row { grid-template-columns: 1fr auto; }
     .cat-progress { grid-column: 1 / -1; grid-row: 2; }
