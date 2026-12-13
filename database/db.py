@@ -65,6 +65,15 @@ def get_user_by_email(email):
         ).fetchone()
 
 
+def get_user_by_id(user_id):
+    """Return the users row (without the password hash) for user_id, or None."""
+    with closing(get_db()) as conn:
+        return conn.execute(
+            "SELECT id, name, email, created_at FROM users WHERE id = ?",
+            (user_id,),
+        ).fetchone()
+
+
 def create_user(name, email, password):
     """Insert a user with a hashed password and return the new id.
 

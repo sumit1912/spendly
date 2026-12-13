@@ -18,7 +18,8 @@ spendly/
 ├── static/
 │   ├── css/
 │   │   ├── style.css       # Global styles
-│   │   └── landing.css     # Landing-page-only styles
+│   │   ├── landing.css     # Landing-page-only styles
+│   │   └── profile.css     # Profile-page-only styles
 │   └── js/
 │       └── main.js         # Vanilla JS only
 └── requirements.txt
@@ -94,9 +95,9 @@ pytest -s
 |---|---|
 | `GET /` | Implemented — renders `landing.html` |
 | `GET/POST /register` | Implemented — validates input, creates user, redirects to login (Step 2) |
-| `GET/POST /login` | Implemented — validates credentials, sets session, redirects to home `/` (Step 3) |
+| `GET/POST /login` | Implemented — validates credentials, sets session, redirects to `/profile` (Step 3) |
 | `GET /logout` | Implemented — clears session, redirects to login (Step 3) |
-| `GET /profile` | Stub — Step 4 |
+| `GET /profile` | Implemented — login required; user card (name, email, member since) from DB, stats/transactions/categories still hardcoded (Step 4); expense data wiring in Step 5 |
 | `GET /expenses/add` | Stub — Step 7 |
 | `GET /expenses/<id>/edit` | Stub — Step 8 |
 | `GET /expenses/<id>/delete` | Stub — Step 9 |
@@ -112,6 +113,7 @@ pytest -s
 - **Never put DB logic in route functions** — it belongs in `database/db.py`
 - **Never install new packages** mid-feature without flagging it — keep `requirements.txt` in sync
 - **Never use JS frameworks** — the frontend is intentionally vanilla
-- **`database/db.py` helpers grow step by step** — currently `get_db()`, `init_db()`, `seed_db()`, `get_user_by_email()`, `create_user()`; do not assume others exist until the step that implements them
+- **`database/db.py` helpers grow step by step** — currently `get_db()`, `init_db()`, `seed_db()`, `get_user_by_email()`, `get_user_by_id()`, `create_user()`; do not assume others exist until the step that implements them
+- **Auth guard and filters live in `app.py` helpers** — protect logged-in routes with `@login_required` (placed below `@app.route`); format money with the `inr` Jinja filter and dates with `datefmt`
 - **FK enforcement is manual** — SQLite foreign keys are off by default; `get_db()` must run `PRAGMA foreign_keys = ON` on every connection
 - The app runs on **port 5001**, not the Flask default 5000 — don't change this
