@@ -98,6 +98,7 @@ pytest -s
 | `GET/POST /login` | Implemented — validates credentials, sets session, redirects to `/profile` (Step 3) |
 | `GET /logout` | Implemented — clears session, redirects to login (Step 3) |
 | `GET /profile` | Implemented — login required; user card, summary stats, recent transactions and category breakdown all loaded per user from the DB, optionally filtered by `?start=&end=` (inclusive `YYYY-MM-DD`) with This month / Last 30 days / All time presets (Steps 4–6) |
+| `GET /analytics` | Implemented — login required; "Coming Soon" page (`analytics.html` + `analytics.css`); navbar link shown only when logged in, highlighted via `request.endpoint` |
 | `GET /expenses/add` | Stub — Step 7 |
 | `GET /expenses/<id>/edit` | Stub — Step 8 |
 | `GET /expenses/<id>/delete` | Stub — Step 9 |
