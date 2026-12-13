@@ -125,6 +125,14 @@ a { color: inherit; text-decoration: none; }
 .nav-links .nav-user { color: var(--ink); }
 .nav-links .nav-user:hover { color: var(--accent); }
 
+/* Active page link (e.g. Analytics) */
+.nav-links a.active {
+    color: var(--accent);
+    font-weight: 600;
+    box-shadow: inset 0 -2px 0 var(--accent);
+    padding-bottom: 0.15rem;
+}
+
 /* ------------------------------------------------------------------ */
 /* Main                                                                */
 /* ------------------------------------------------------------------ */
@@ -716,7 +724,8 @@ a { color: inherit; text-decoration: none; }
 }
 
 @media (max-width: 600px) {
-    .nav-links a:not(.nav-cta):not(.nav-user) { display: none; }
+    .nav-links a:not(.nav-cta):not(.nav-user):not(.nav-link-app) { display: none; }
+    .nav-links { gap: 1rem; }
     .nav-user { max-width: 8rem; }
     .hero { padding: 3rem 1rem 2rem; }
 }
