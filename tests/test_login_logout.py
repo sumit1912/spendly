@@ -46,24 +46,26 @@ def test_get_login_renders_form_signed_out(client):
     assert "Sign out" not in html
 
 
-def test_login_success_redirects_to_home(client):
+def test_login_success_redirects_to_profile(client):
     user_id = create()
     resp = post_login(client, "test@example.com", "password123")
     assert resp.status_code == 302
-    assert redirect_path(resp) == "/"
+    assert redirect_path(resp) == "/profile"
     sess = session_of(client)
     assert set(sess) == {"user_id", "user_name"}
     assert sess["user_id"] == user_id
     assert sess["user_name"] == "Test User"
 
 
-def test_login_follow_redirect_lands_on_home(client):
+def test_login_follow_redirect_lands_on_profile(client):
     create()
     resp = post_login(client, "test@example.com", "password123", follow_redirects=True)
     html = resp.get_data(as_text=True)
     assert resp.status_code == 200
-    assert resp.request.path == "/"
+    assert resp.request.path == "/profile"
     assert "Test User" in html
+    assert "test@example.com" in html
+    assert "Demo User" not in html
     assert "Sign out" in html
 
 
@@ -82,7 +84,7 @@ def test_demo_account_can_sign_in(client):
     db.seed_db()
     resp = post_login(client, "demo@spendly.com", "demo123")
     assert resp.status_code == 302
-    assert redirect_path(resp) == "/"
+    assert redirect_path(resp) == "/profile"
     assert session_of(client)["user_name"] == "Demo User"
 
 
@@ -153,7 +155,7 @@ def test_get_login_when_signed_in_redirects(client):
     post_login(client, "test@example.com", "password123")
     resp = client.get("/login")
     assert resp.status_code == 302
-    assert redirect_path(resp) == "/"
+    assert redirect_path(resp) == "/profile"
 
 
 def test_get_register_when_signed_in_redirects(client):
@@ -161,7 +163,7 @@ def test_get_register_when_signed_in_redirects(client):
     post_login(client, "test@example.com", "password123")
     resp = client.get("/register")
     assert resp.status_code == 302
-    assert redirect_path(resp) == "/"
+    assert redirect_path(resp) == "/profile"
 
 
 def test_session_cookie_flags(client, flask_app):
