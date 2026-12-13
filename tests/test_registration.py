@@ -14,22 +14,7 @@ VALID = {
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-
-@pytest.fixture
-def flask_app(tmp_path, monkeypatch):
-    # Patch the DB path BEFORE importing app, so the import-time
-    # init_db()/seed_db() never touches the real expense_tracker.db.
-    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "test.db"))
-    from app import app
-
-    app.config.update(TESTING=True)
-    db.init_db()
-    return app
-
-
-@pytest.fixture
-def client(flask_app):
-    return flask_app.test_client()
+# flask_app and client fixtures live in tests/conftest.py
 
 
 def count_users_with_email(email):
