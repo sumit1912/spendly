@@ -1,0 +1,6 @@
+{# Shared flash-message list. Include with: {% include "_flash_messages.html" %} #}
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for msg_category, message in messages %}
+<div class="{{ 'auth-error' if msg_category == 'error' else 'auth-success' }}" role="status">{{ message }}</div>
+{% endfor %}
+{% endwith %}

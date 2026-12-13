@@ -87,6 +87,21 @@ def create_user(name, email, password):
         return cursor.lastrowid
 
 
+def create_expense(user_id, amount, category, expense_date, description=None):
+    """Insert one expense for user_id and return the new expense id.
+
+    expense_date is an ISO 'YYYY-MM-DD' string. Raises sqlite3.IntegrityError
+    if user_id does not reference an existing user.
+    """
+    with closing(get_db()) as conn, conn:
+        cursor = conn.execute(
+            "INSERT INTO expenses (user_id, amount, category, date, description) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (user_id, amount, category, expense_date, description),
+        )
+        return cursor.lastrowid
+
+
 # ------------------------------------------------------------------ #
 # Profile queries (Step 5) — every query is scoped to one user_id     #
 # ------------------------------------------------------------------ #

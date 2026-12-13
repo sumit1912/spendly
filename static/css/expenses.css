@@ -1,0 +1,83 @@
+/* ------------------------------------------------------------------ */
+/* Expense form pages (add — and edit in Step 8)                       */
+/* ------------------------------------------------------------------ */
+
+.expense-section {
+    display: flex;
+    justify-content: center;
+    padding: 3rem 2rem;
+}
+
+.expense-container {
+    width: 100%;
+    max-width: var(--auth-width);
+}
+
+.expense-card {
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 2rem;
+}
+
+.expense-title {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 1.5rem;
+}
+
+/* ₹ prefix inside the amount input */
+.amount-field {
+    position: relative;
+}
+
+.amount-prefix {
+    position: absolute;
+    left: 0.875rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-muted);
+    pointer-events: none;
+}
+
+.amount-field .form-input {
+    padding-left: 2rem;
+}
+
+select.form-input {
+    appearance: auto;
+    cursor: pointer;
+}
+
+.label-optional {
+    color: var(--ink-faint);
+    font-weight: 400;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+/* Match .btn-ghost's 1px border so both buttons are the same height. */
+.form-actions .btn-primary {
+    border: 1px solid transparent;
+    cursor: pointer;
+    font: inherit;
+}
+
+@media (max-width: 600px) {
+    .expense-section { padding: 2rem 1rem; }
+    .expense-card { padding: 1.5rem; }
+
+    .form-actions { flex-direction: column-reverse; }
+    .form-actions .btn-primary,
+    .form-actions .btn-ghost {
+        width: 100%;
+        text-align: center;
+    }
+}

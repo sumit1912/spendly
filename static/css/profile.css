@@ -192,6 +192,22 @@
     margin-bottom: 1rem;
 }
 
+/* Section heading row with an action button (Recent transactions + Add expense) */
+.section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.section-head .profile-section-title { margin-bottom: 0; }
+.section-head .btn-primary { padding: 0.45rem 1.1rem; font-size: 0.875rem; }
+
+/* Flash messages: the container's grid gap already spaces them */
+.profile-container > .auth-success,
+.profile-container > .auth-error { margin-bottom: 0; }
+
 .table-wrap { overflow-x: auto; }
 
 .tx-table {
@@ -227,6 +243,12 @@
     text-align: center;
     color: var(--ink-faint);
     padding: 2rem 0;
+}
+
+.tx-empty-cta {
+    display: block;
+    width: fit-content;
+    margin: 0.75rem auto 0;
 }
 
 /* Category badges */

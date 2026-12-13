@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Something went wrong — Spendly{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-container">
+        <div class="auth-header">
+            <h1 class="auth-title">Something went wrong</h1>
+            <p class="auth-subtitle">We couldn't complete that request. Please try again in a moment.</p>
+        </div>
+        <p class="auth-switch">
+            <a href="{{ url_for('landing') }}">Back to Spendly</a>
+        </p>
+    </div>
+</section>
+{% endblock %}
