@@ -7,6 +7,7 @@
 {% endblock %}
 
 {% block content %}
+{% set range_active = start or end %}
 <section class="profile-section">
     <div class="profile-container">
 
@@ -18,6 +19,37 @@
                 <p class="profile-meta">Member since {{ user.created_at|datefmt('%B %Y') }}</p>
             </div>
         </div>
+
+        <div class="profile-card profile-filter">
+            <form class="filter-form" method="get" action="{{ url_for('profile') }}">
+                <div class="filter-field">
+                    <label class="filter-label" for="filter-start">From</label>
+                    <input class="form-input" type="date" id="filter-start" name="start" value="{{ start or '' }}">
+                </div>
+                <div class="filter-field">
+                    <label class="filter-label" for="filter-end">To</label>
+                    <input class="form-input" type="date" id="filter-end" name="end" value="{{ end or '' }}">
+                </div>
+                <button type="submit" class="btn-primary filter-apply">Apply</button>
+            </form>
+            <nav class="filter-presets" aria-label="Date presets">
+                {% for p in presets %}
+                <a href="{{ url_for('profile', **p.params) }}"
+                   class="preset-link{% if p.active %} is-active{% endif %}"
+                   {% if p.active %}aria-current="page"{% endif %}>{{ p.label }}</a>
+                {% endfor %}
+            </nav>
+            {% if range_active %}
+            <p class="filter-caption">Showing
+                {% if start and end %}{{ start|datefmt }} – {{ end|datefmt }}
+                {% elif start %}from {{ start|datefmt }}
+                {% else %}up to {{ end|datefmt }}{% endif %}</p>
+            {% endif %}
+        </div>
+
+        {% if date_error %}
+        <p class="filter-error" role="alert">{{ date_error }}</p>
+        {% endif %}
 
         <div class="profile-stats">
             <div class="stat-card">
@@ -57,7 +89,7 @@
                             </tr>
                             {% else %}
                             <tr>
-                                <td class="tx-empty" colspan="4">No transactions yet</td>
+                                <td class="tx-empty" colspan="4">{{ 'No transactions in this period' if range_active else 'No transactions yet' }}</td>
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -75,7 +107,7 @@
                         <span class="cat-amount">{{ c.total|inr }}</span>
                     </li>
                     {% else %}
-                    <li class="tx-empty">No spending yet</li>
+                    <li class="tx-empty">{{ 'No spending in this period' if range_active else 'No spending yet' }}</li>
                     {% endfor %}
                 </ul>
             </div>

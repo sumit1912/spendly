@@ -97,7 +97,7 @@ pytest -s
 | `GET/POST /register` | Implemented — validates input, creates user, redirects to login (Step 2) |
 | `GET/POST /login` | Implemented — validates credentials, sets session, redirects to `/profile` (Step 3) |
 | `GET /logout` | Implemented — clears session, redirects to login (Step 3) |
-| `GET /profile` | Implemented — login required; user card, summary stats, recent transactions and category breakdown all loaded per user from the DB (Steps 4–5) |
+| `GET /profile` | Implemented — login required; user card, summary stats, recent transactions and category breakdown all loaded per user from the DB, optionally filtered by `?start=&end=` (inclusive `YYYY-MM-DD`) with This month / Last 30 days / All time presets (Steps 4–6) |
 | `GET /expenses/add` | Stub — Step 7 |
 | `GET /expenses/<id>/edit` | Stub — Step 8 |
 | `GET /expenses/<id>/delete` | Stub — Step 9 |
@@ -113,7 +113,7 @@ pytest -s
 - **Never put DB logic in route functions** — it belongs in `database/db.py`
 - **Never install new packages** mid-feature without flagging it — keep `requirements.txt` in sync
 - **Never use JS frameworks** — the frontend is intentionally vanilla
-- **`database/db.py` helpers grow step by step** — currently `get_db()`, `init_db()`, `seed_db()`, `get_user_by_email()`, `get_user_by_id()`, `create_user()`, `get_recent_transactions()`, `get_summary_stats()`, `get_category_breakdown()`; the seeded demo user (demo@spendly.com / demo123) has 8 expenses totalling ₹346.24; do not assume others exist until the step that implements them
-- **Auth guard and filters live in `app.py` helpers** — protect logged-in routes with `@login_required` (placed below `@app.route`); format money with the `inr` Jinja filter and dates with `datefmt`
+- **`database/db.py` helpers grow step by step** — currently `get_db()`, `init_db()`, `seed_db()`, `get_user_by_email()`, `get_user_by_id()`, `create_user()`, `get_recent_transactions()`, `get_summary_stats()`, `get_category_breakdown()` (the last three take optional `start_date` / `end_date` inclusive ISO bounds, built by `_date_range_clause()`); the seeded demo user (demo@spendly.com / demo123) has 8 expenses totalling ₹346.24; do not assume others exist until the step that implements them
+- **Auth guard and filters live in `app.py` helpers** — protect logged-in routes with `@login_required` (placed below `@app.route`); format money with the `inr` Jinja filter and dates with `datefmt`; the profile date filter is parsed by `parse_date_range()` and its presets come from `build_date_presets()`
 - **FK enforcement is manual** — SQLite foreign keys are off by default; `get_db()` must run `PRAGMA foreign_keys = ON` on every connection
 - The app runs on **port 5001**, not the Flask default 5000 — don't change this

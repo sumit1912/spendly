@@ -91,38 +91,61 @@ def create_user(name, email, password):
 # Profile queries (Step 5) — every query is scoped to one user_id     #
 # ------------------------------------------------------------------ #
 
-def get_recent_transactions(user_id, limit=10):
+def _date_range_clause(start_date=None, end_date=None):
+    """Return (sql_fragment, params) limiting expenses.date to a range.
+
+    Both bounds are inclusive.
+
+    Bounds are ISO 'YYYY-MM-DD' strings or None (unbounded). The fragment is
+    built only from fixed text; the values always go into params.
+    """
+    sql, params = "", []
+    if start_date is not None:
+        sql += " AND date >= ?"
+        params.append(start_date)
+    if end_date is not None:
+        sql += " AND date <= ?"
+        params.append(end_date)
+    return sql, params
+
+
+def get_recent_transactions(user_id, limit=10, start_date=None, end_date=None):
     """Return the user's newest expenses as a list of plain dicts.
 
     Keys: id, date (YYYY-MM-DD), description, category, amount (float).
     Ordered newest first; same-date ties broken by id DESC. [] if none.
+    start_date / end_date are optional inclusive ISO bounds (None = unbounded).
     """
+    range_sql, range_params = _date_range_clause(start_date, end_date)
     with closing(get_db()) as conn:
         rows = conn.execute(
             "SELECT id, date, description, category, amount FROM expenses "
-            "WHERE user_id = ? ORDER BY date DESC, id DESC LIMIT ?",
-            (user_id, limit),
+            "WHERE user_id = ?" + range_sql +
+            " ORDER BY date DESC, id DESC LIMIT ?",
+            (user_id, *range_params, limit),
         ).fetchall()
     return [dict(r) for r in rows]
 
 
-def get_summary_stats(user_id):
+def get_summary_stats(user_id, start_date=None, end_date=None):
     """Return a user's total spent, expense count and top category.
 
     top_category is the category with the highest summed amount (ties broken
-    alphabetically), or None when the user has no expenses.
+    alphabetically), or None when the user has no expenses in the range.
+    start_date / end_date are optional inclusive ISO bounds (None = unbounded).
     """
+    range_sql, range_params = _date_range_clause(start_date, end_date)
     with closing(get_db()) as conn:
         totals = conn.execute(
             "SELECT COALESCE(SUM(amount), 0) AS total_spent, "
             "COUNT(*) AS transaction_count "
-            "FROM expenses WHERE user_id = ?",
-            (user_id,),
+            "FROM expenses WHERE user_id = ?" + range_sql,
+            (user_id, *range_params),
         ).fetchone()
         top = conn.execute(
-            "SELECT category FROM expenses WHERE user_id = ? "
-            "GROUP BY category ORDER BY SUM(amount) DESC, category ASC LIMIT 1",
-            (user_id,),
+            "SELECT category FROM expenses WHERE user_id = ?" + range_sql +
+            " GROUP BY category ORDER BY SUM(amount) DESC, category ASC LIMIT 1",
+            (user_id, *range_params),
         ).fetchone()
     return {
         "total_spent": round(float(totals["total_spent"]), 2),
@@ -131,19 +154,21 @@ def get_summary_stats(user_id):
     }
 
 
-def get_category_breakdown(user_id):
+def get_category_breakdown(user_id, start_date=None, end_date=None):
     """Return per-category totals for user_id with integer percentages.
 
     Each item is {"name": str, "total": float, "pct": int}, sorted by total
     DESC then name ASC. Percentages sum to exactly 100 (the largest
     category absorbs the rounding remainder). Returns [] with no expenses.
+    start_date / end_date are optional inclusive ISO bounds (None = unbounded).
     """
+    range_sql, range_params = _date_range_clause(start_date, end_date)
     with closing(get_db()) as conn:
         rows = conn.execute(
             "SELECT category AS name, ROUND(SUM(amount), 2) AS total "
-            "FROM expenses WHERE user_id = ? "
-            "GROUP BY category ORDER BY total DESC, name ASC",
-            (user_id,),
+            "FROM expenses WHERE user_id = ?" + range_sql +
+            " GROUP BY category ORDER BY total DESC, name ASC",
+            (user_id, *range_params),
         ).fetchall()
 
     if not rows:
