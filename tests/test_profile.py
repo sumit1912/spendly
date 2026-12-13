@@ -111,25 +111,47 @@ def test_user_name_is_escaped_on_profile(client):
     assert "<b>bold</b>" not in html
 
 
-def test_summary_stats(client):
-    html = get_profile_html(client)
+def get_seeded_profile_html(seeded_client):
+    resp = seeded_client.get("/profile")
+    assert resp.status_code == 200
+    return resp.get_data(as_text=True)
+
+
+def test_summary_stats(seeded_client):
+    html = get_seeded_profile_html(seeded_client)
     assert html.count('class="stat-card"') >= 3
-    assert "₹6,992.50" in html
+    assert "₹346.24" in html
     assert "Bills" in html
 
 
-def test_transaction_table(client):
-    html = get_profile_html(client)
+def test_transaction_table(seeded_client):
+    html = get_seeded_profile_html(seeded_client)
     assert "<table" in html
-    assert html.count('class="tx-row"') >= 3
+    assert html.count('class="tx-row"') == 8
     assert "badge badge-bills" in html
-    assert "₹2,499.00" in html
+    assert "₹120.00" in html
 
 
-def test_category_breakdown(client):
-    html = get_profile_html(client)
-    assert html.count('class="cat-row"') >= 3
+def test_category_breakdown(seeded_client):
+    html = get_seeded_profile_html(seeded_client)
+    assert html.count('class="cat-row"') == 7
     assert "<progress" in html
+
+
+def test_profile_shows_real_data_not_old_placeholders(seeded_client):
+    html = get_seeded_profile_html(seeded_client)
+    assert "₹6,992.50" not in html
+    assert "₹2,499.00" not in html
+
+
+def test_new_user_sees_empty_state(client):
+    html = get_profile_html(client)
+    assert "₹0.00" in html
+    assert "—" in html
+    assert "No transactions yet" in html
+    assert "No spending yet" in html
+    assert 'class="tx-row"' not in html
+    assert 'class="cat-row"' not in html
 
 
 def test_navbar_logged_in_on_profile(client):
@@ -175,6 +197,7 @@ def test_inr_filter(flask_app):
     inr = flask_app.jinja_env.filters["inr"]
     assert inr(1234.5) == "₹1,234.50"
     assert inr(0) == "₹0.00"
+    assert inr(None) == "₹0.00"
 
 
 def test_datefmt_filter(flask_app):
