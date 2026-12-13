@@ -16,6 +16,9 @@ from werkzeug.security import check_password_hash
 
 from database.db import (
     create_user,
+    get_category_breakdown,
+    get_recent_transactions,
+    get_summary_stats,
     get_user_by_email,
     get_user_by_id,
     init_db,
@@ -81,8 +84,8 @@ def login_required(view):
 
 @app.template_filter("inr")
 def format_inr(amount):
-    """Format a number as rupees, e.g. 1234.5 -> '₹1,234.50'."""
-    return "₹{:,.2f}".format(amount)
+    """Format a number as rupees, e.g. 1234.5 -> '₹1,234.50'; None -> '₹0.00'."""
+    return "₹{:,.2f}".format(amount or 0)
 
 
 @app.template_filter("datefmt")
@@ -92,38 +95,6 @@ def format_date(value, fmt="%d %b %Y"):
         return datetime.strptime(str(value)[:10], "%Y-%m-%d").strftime(fmt)
     except ValueError:
         return value
-
-
-# ------------------------------------------------------------------ #
-# Static profile data — Step 4 placeholder, replaced by DB in Step 5  #
-# ------------------------------------------------------------------ #
-
-PROFILE_STATS = {
-    "total_spent": 6992.50,
-    "transaction_count": 8,
-    "top_category": "Bills",
-}
-
-PROFILE_TRANSACTIONS = [
-    {"date": "2026-12-13", "description": "Dinner out", "category": "Food", "amount": 275.50},
-    {"date": "2026-12-11", "description": "Gift", "category": "Other", "amount": 300.00},
-    {"date": "2026-12-09", "description": "Clothes", "category": "Shopping", "amount": 1899.00},
-    {"date": "2026-12-07", "description": "Movie tickets", "category": "Entertainment", "amount": 599.00},
-    {"date": "2026-12-06", "description": "Pharmacy", "category": "Health", "amount": 850.00},
-    {"date": "2026-12-04", "description": "Electricity bill", "category": "Bills", "amount": 2499.00},
-    {"date": "2026-12-02", "description": "Auto fare", "category": "Transport", "amount": 120.00},
-    {"date": "2026-12-01", "description": "Groceries", "category": "Food", "amount": 450.00},
-]
-
-PROFILE_CATEGORIES = [
-    {"name": "Bills", "total": 2499.00, "pct": 36},
-    {"name": "Shopping", "total": 1899.00, "pct": 27},
-    {"name": "Health", "total": 850.00, "pct": 12},
-    {"name": "Food", "total": 725.50, "pct": 10},
-    {"name": "Entertainment", "total": 599.00, "pct": 9},
-    {"name": "Other", "total": 300.00, "pct": 4},
-    {"name": "Transport", "total": 120.00, "pct": 2},
-]
 
 
 # ------------------------------------------------------------------ #
@@ -213,17 +184,19 @@ def privacy():
 @app.route("/profile")
 @login_required
 def profile():
-    user = get_user_by_id(session["user_id"])
+    user_id = session["user_id"]
+    user = get_user_by_id(user_id)
     if user is None:
         # Stale session: the account no longer exists.
         session.clear()
         return redirect(url_for("login"))
+
     return render_template(
         "profile.html",
         user=user,
-        stats=PROFILE_STATS,
-        transactions=PROFILE_TRANSACTIONS,
-        categories=PROFILE_CATEGORIES,
+        stats=get_summary_stats(user_id),
+        transactions=get_recent_transactions(user_id),
+        categories=get_category_breakdown(user_id),
     )
 
 

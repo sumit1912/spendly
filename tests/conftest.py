@@ -1,3 +1,5 @@
+from contextlib import closing
+
 import pytest
 
 import database.db as db
@@ -19,3 +21,29 @@ def flask_app(tmp_path, monkeypatch):
 @pytest.fixture
 def client(flask_app):
     return flask_app.test_client()
+
+
+@pytest.fixture
+def seeded_client(client):
+    """Client signed in as the seeded demo user (8 expenses, total ₹346.24).
+
+    Must run before any other user is created in the test: seed_db() is a
+    no-op once users exist.
+    """
+    db.seed_db()
+    user = db.get_user_by_email("demo@spendly.com")
+    with client.session_transaction() as sess:
+        sess["user_id"] = user["id"]
+        sess["user_name"] = user["name"]
+    return client
+
+
+def add_expense(user_id, amount, category, date, description=None):
+    """Insert one expense for user_id and return its id."""
+    with closing(db.get_db()) as conn, conn:
+        cursor = conn.execute(
+            "INSERT INTO expenses (user_id, amount, category, date, description) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (user_id, amount, category, date, description),
+        )
+        return cursor.lastrowid

@@ -87,6 +87,80 @@ def create_user(name, email, password):
         return cursor.lastrowid
 
 
+# ------------------------------------------------------------------ #
+# Profile queries (Step 5) — every query is scoped to one user_id     #
+# ------------------------------------------------------------------ #
+
+def get_recent_transactions(user_id, limit=10):
+    """Return the user's newest expenses as a list of plain dicts.
+
+    Keys: id, date (YYYY-MM-DD), description, category, amount (float).
+    Ordered newest first; same-date ties broken by id DESC. [] if none.
+    """
+    with closing(get_db()) as conn:
+        rows = conn.execute(
+            "SELECT id, date, description, category, amount FROM expenses "
+            "WHERE user_id = ? ORDER BY date DESC, id DESC LIMIT ?",
+            (user_id, limit),
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def get_summary_stats(user_id):
+    """Return a user's total spent, expense count and top category.
+
+    top_category is the category with the highest summed amount (ties broken
+    alphabetically), or None when the user has no expenses.
+    """
+    with closing(get_db()) as conn:
+        totals = conn.execute(
+            "SELECT COALESCE(SUM(amount), 0) AS total_spent, "
+            "COUNT(*) AS transaction_count "
+            "FROM expenses WHERE user_id = ?",
+            (user_id,),
+        ).fetchone()
+        top = conn.execute(
+            "SELECT category FROM expenses WHERE user_id = ? "
+            "GROUP BY category ORDER BY SUM(amount) DESC, category ASC LIMIT 1",
+            (user_id,),
+        ).fetchone()
+    return {
+        "total_spent": round(float(totals["total_spent"]), 2),
+        "transaction_count": int(totals["transaction_count"]),
+        "top_category": top["category"] if top else None,
+    }
+
+
+def get_category_breakdown(user_id):
+    """Return per-category totals for user_id with integer percentages.
+
+    Each item is {"name": str, "total": float, "pct": int}, sorted by total
+    DESC then name ASC. Percentages sum to exactly 100 (the largest
+    category absorbs the rounding remainder). Returns [] with no expenses.
+    """
+    with closing(get_db()) as conn:
+        rows = conn.execute(
+            "SELECT category AS name, ROUND(SUM(amount), 2) AS total "
+            "FROM expenses WHERE user_id = ? "
+            "GROUP BY category ORDER BY total DESC, name ASC",
+            (user_id,),
+        ).fetchall()
+
+    if not rows:
+        return []
+
+    items = [{"name": row["name"], "total": float(row["total"]), "pct": 0}
+             for row in rows]
+    grand = sum(item["total"] for item in items)
+    if grand <= 0:
+        return items
+
+    for item in items:
+        item["pct"] = int(round(item["total"] * 100 / grand))
+    items[0]["pct"] += 100 - sum(item["pct"] for item in items)
+    return items
+
+
 def seed_db():
     """Insert a demo user and sample expenses once. No-op if users exist."""
     with closing(get_db()) as conn, conn:
@@ -108,14 +182,14 @@ def seed_db():
         ]
 
         samples = [
-            (450.0, "Food", "Groceries"),
-            (120.0, "Transport", "Auto fare"),
-            (2499.0, "Bills", "Electricity bill"),
-            (850.0, "Health", "Pharmacy"),
-            (599.0, "Entertainment", "Movie tickets"),
-            (1899.0, "Shopping", "Clothes"),
-            (300.0, "Other", "Gift"),
-            (275.5, "Food", "Dinner out"),
+            (45.50, "Food", "Groceries"),
+            (12.00, "Transport", "Auto fare"),
+            (120.00, "Bills", "Electricity bill"),
+            (35.75, "Health", "Pharmacy"),
+            (25.00, "Entertainment", "Movie tickets"),
+            (60.99, "Shopping", "Clothes"),
+            (20.00, "Other", "Gift"),
+            (27.00, "Food", "Dinner out"),
         ]
 
         conn.executemany(
