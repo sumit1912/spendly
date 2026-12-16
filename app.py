@@ -23,12 +23,14 @@ from database.db import (
     create_expense,
     create_user,
     get_category_breakdown,
+    get_expense,
     get_recent_transactions,
     get_summary_stats,
     get_user_by_email,
     get_user_by_id,
     init_db,
     seed_db,
+    update_expense,
 )
 
 app = Flask(__name__)
@@ -47,6 +49,7 @@ DATE_ORDER_ERROR = "Start date must be on or before end date."
 
 # Expense validation (Step 7)
 EXPENSE_ADDED_MESSAGE = "Expense added."
+EXPENSE_UPDATED_MESSAGE = "Expense updated."
 MAX_EXPENSE_AMOUNT = Decimal("1000000")
 MAX_DESCRIPTION_LENGTH = 200
 AMOUNT_EMPTY_ERROR = "Please enter an amount."
@@ -373,17 +376,29 @@ def analytics():
     return render_template("analytics.html")
 
 
-def _render_expense_form(values, error=None):
-    """Render the expense form with its shared context."""
+def _render_expense_form(values, error=None, template="add_expense.html",
+                         **context):
+    """Render an expense form page (add or edit) with its shared context."""
     return render_template(
-        "add_expense.html",
+        template,
         categories=CATEGORIES,
         today=date.today().isoformat(),
         max_amount=MAX_EXPENSE_AMOUNT,
         max_description=MAX_DESCRIPTION_LENGTH,
         values=values,
         error=error,
+        **context,
     )
+
+
+def _expense_form_values(expense):
+    """Turn a stored expense into form values (amount shown as e.g. '45.50')."""
+    return {
+        "amount": f"{expense['amount']:.2f}",
+        "category": expense["category"],
+        "date": expense["date"],
+        "description": expense["description"] or "",
+    }
 
 
 @app.route("/expenses/add", methods=["GET", "POST"])
@@ -410,14 +425,38 @@ def add_expense():
     return redirect(url_for("profile"))
 
 
+@app.route("/expenses/<int:expense_id>/edit", methods=["GET", "POST"])
+@login_required
+def edit_expense(expense_id):
+    if request.method == "POST" and not csrf_token_is_valid():
+        abort(400)
+
+    user_id = session["user_id"]
+    # Missing and not-owned look the same, so other users' ids aren't revealed.
+    expense = get_expense(expense_id, user_id)
+    if expense is None:
+        abort(404)
+
+    form_context = {"template": "edit_expense.html", "expense_id": expense_id}
+    if request.method == "GET":
+        return _render_expense_form(_expense_form_values(expense),
+                                    **form_context)
+
+    clean, error = validate_expense(request.form)
+    if error is not None:
+        return _render_expense_form(request.form, error, **form_context), 400
+
+    if not update_expense(expense_id, user_id, **clean):
+        abort(404)  # Removed between the lookup and the update.
+
+    flash(EXPENSE_UPDATED_MESSAGE, "success")
+    return redirect(url_for("profile"))
+
+
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
 
-
-@app.route("/expenses/<int:id>/edit")
-def edit_expense(id):
-    return "Edit expense — coming in Step 8"
 
 
 @app.route("/expenses/<int:id>/delete")

@@ -102,6 +102,37 @@ def create_expense(user_id, amount, category, expense_date, description=None):
         return cursor.lastrowid
 
 
+def get_expense(expense_id, user_id):
+    """Return one of user_id's expenses as a plain dict, or None.
+
+    Keys: id, amount, category, date, description. None when no expense
+    with expense_id exists or it belongs to a different user.
+    """
+    with closing(get_db()) as conn:
+        row = conn.execute(
+            "SELECT id, amount, category, date, description FROM expenses "
+            "WHERE id = ? AND user_id = ?",
+            (expense_id, user_id),
+        ).fetchone()
+    return dict(row) if row else None
+
+
+def update_expense(expense_id, user_id, amount, category, expense_date,
+                   description=None):
+    """Update one of user_id's expenses; return True if a row was changed.
+
+    Returns False when no expense with expense_id belongs to user_id.
+    user_id and created_at are never modified.
+    """
+    with closing(get_db()) as conn, conn:
+        cursor = conn.execute(
+            "UPDATE expenses SET amount = ?, category = ?, date = ?, "
+            "description = ? WHERE id = ? AND user_id = ?",
+            (amount, category, expense_date, description, expense_id, user_id),
+        )
+        return cursor.rowcount == 1
+
+
 # ------------------------------------------------------------------ #
 # Profile queries (Step 5) — every query is scoped to one user_id     #
 # ------------------------------------------------------------------ #
